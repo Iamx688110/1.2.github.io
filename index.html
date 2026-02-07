@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>陈金福的78小博客~</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .printer-text {
+        border-right: 2px solid #1e293b;
+        white-space: nowrap;
+        animation: blink-caret 0.75s step-end infinite;
+      }
+      @keyframes blink-caret {
+        from, to { border-color: transparent; }
+        50% { border-color: #1e293b; }
+      }
+      .strength-bar {
+        transition: width 0.3s ease;
+      }
+      .bg-gradient-custom {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+      }
+      .input-focus {
+        transition: all 0.2s ease;
+      }
+      .btn-pulse {
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7);
+        }
+        70% {
+          box-shadow: 0 0 0 10px rgba(99, 102, 241, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+        }
+      }
+      .fade-in {
+        animation: fadeIn 0.8s ease forwards;
+        opacity: 0;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .scale-in {
+        animation: scaleIn 0.6s ease forwards;
+        transform: scale(0.9);
+        opacity: 0;
+      }
+      @keyframes scaleIn {
+        from { transform: scale(0.9); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+      }
+      .rotate-in {
+        animation: rotateIn 0.8s ease forwards;
+        transform: rotate(-5deg);
+        opacity: 0;
+      }
+      @keyframes rotateIn {
+        from { transform: rotate(-5deg); opacity: 0; }
+        to { transform: rotate(0); opacity: 1; }
+      }
+      .glass-effect {
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.8);
+      }
+      .loading-dot {
+        animation: loadingDots 1.4s infinite ease-in-out both;
+      }
+      .loading-dot:nth-child(1) { animation-delay: -0.32s; }
+      .loading-dot:nth-child(2) { animation-delay: -0.16s; }
+      @keyframes loadingDots {
+        0%, 80%, 100% { transform: scale(0); }
+        40% { transform: scale(1); }
+      }
+      .page-transition {
+        transition: all 0.3s ease-in-out;
+      }
+      .fade-out {
+        animation: fadeOut 0.5s ease forwards;
+      }
+      @keyframes fadeOut {
+        from { opacity: 1; }
+        to { opacity: 0; }
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-800 m-0 p-0 overflow-x-hidden">
+  <!-- 页面加载动画 -->
+  <div id="loader" class="fixed inset-0 bg-gradient-custom flex flex-col items-center justify-center z-50">
+    <div class="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center mb-6">
+      <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center">
+        <i class="fa fa-code text-purple-600 text-xl"></i>
+      </div>
+    </div>
+    <h2 class="text-white text-xl font-bold mb-2">78小博客</h2>
+    <p class="text-white/80 mb-8">正在加载中...请稍后~</p>
+    <div class="flex space-x-2">
+      <div class="w-2 h-2 rounded-full bg-white loading-dot"></div>
+      <div class="w-2 h-2 rounded-full bg-white loading-dot"></div>
+      <div class="w-2 h-2 rounded-full bg-white loading-dot"></div>
+    </div>
+  </div>
+
+  <!-- 背景装饰元素 -->
+  <div class="fixed -top-20 -right-20 w-96 h-96 bg-purple-100 rounded-full filter blur-3xl opacity-50"></div>
+  <div class="fixed -bottom-20 -left-20 w-96 h-96 bg-blue-100 rounded-full filter blur-3xl opacity-50"></div>
+
+  <!-- 未登录容器 - 登录注册组件 -->
+  <div id="unauth-container" class="container mx-auto px-4 py-6 relative z-10 page-transition">
+    <!-- 顶部装饰条 -->
+    <div class="w-full h-2 bg-gradient-custom rounded-full mb-6"></div>
+
+    <!-- 头像+标题+打印机文字+标签 -->
+    <div class="flex flex-col items-center mb-8 fade-in" style="animation-delay: 0.2s">
+      <div class="flex items-center gap-6 mb-4">
+        <div class="relative">
+          <div class="absolute -inset-1 bg-gradient-custom rounded-full blur-md opacity-70"></div>
+          <img 
+            src="https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/95d2b1e9f19141dcae202f7f6ce4ba93.png~tplv-a9rns2rl98-24:720:720.png?lk3s=8e244e95&rcl=20260204193641608208B2E186440206FB&rrcfp=8a172a1a&x-expires=1770809801&x-signature=P6zeJ2t7SeOIpX7gd7bhsMcHo1U%3D" 
+            alt="博客头像" 
+            class="w-20 h-20 rounded-full relative border-4 border-white shadow-lg object-cover"
+          >
+          <div class="absolute -bottom-2 -right-2 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center border-4 border-white">
+            <i class="fa fa-check text-white"></i>
+          </div>
+        </div>
+        
+        <!-- 三个标签移到头像旁边 -->
+        <div class="flex flex-wrap gap-2">
+          <span class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-medium flex items-center gap-1">
+            <i class="fa fa-tag"></i> 个人博客
+          </span>
+          <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium flex items-center gap-1">
+            <i class="fa fa-code"></i> 技术分享
+          </span>
+        </div>
+      </div>
+      
+      <h1 id="blog-title" class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold mb-4 text-gray-800">
+        陈金福的78小博客 - 登录
+      </h1>
+      
+      <div id="printer-container" class="text-xl font-medium bg-white px-6 py-3 rounded-full shadow-md printer-text"></div>
+    </div>
+
+    <!-- 登录注册 + 公告栏 -->
+    <div class="flex gap-8 lg:gap-12">
+      <!-- 登录/注册窗口 -->
+      <div class="w-1/2 scale-in" style="animation-delay: 0.4s">
+        <!-- 顶部标签切换 -->
+        <div class="flex mb-4 bg-gray-100 p-1 rounded-lg mb-6">
+          <button id="tab-login" class="flex-1 py-2 px-4 rounded-lg bg-white shadow-sm font-medium text-purple-600 transition-all">
+            <i class="fa fa-sign-in mr-2"></i>登录
+          </button>
+          <button id="tab-register" class="flex-1 py-2 px-4 rounded-lg font-medium text-gray-500 hover:text-gray-700 transition-all">
+            <i class="fa fa-user-plus mr-2"></i>注册
+          </button>
+        </div>
+
+        <!-- 常规登录表单 -->
+        <div id="normal-login-form" class="bg-white p-8 rounded-xl shadow-lg card-hover glass-effect border border-gray-100">
+          <div class="mb-8 flex items-center justify-between">
+            <h2 class="text-2xl font-bold text-gray-800">账号登录</h2>
+            <div class="text-sm text-gray-500">
+              <i class="fa fa-lock mr-1"></i> 安全验证
+            </div>
+          </div>
+          
+          <div class="space-y-6">
+            <div class="relative">
+              <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <i class="fa fa-user"></i>
+              </div>
+              <label class="block text-sm font-medium mb-1 pl-10" for="login-username">用户名</label>
+              <input 
+                type="text" 
+                id="login-username" 
+                class="w-full px-10 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 input-focus"
+                placeholder="请输入用户名"
+              >
+            </div>
+            
+            <div class="relative">
+              <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <i class="fa fa-key"></i>
+              </div>
+              <label class="block text-sm font-medium mb-1 pl-10" for="login-password">密码</label>
+              <div class="relative">
+                <input 
+                  type="password" 
+                  id="login-password" 
+                  class="w-full px-10 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 input-focus"
+                  placeholder="请输入密码"
+                >
+                <button type="button" id="toggle-login-pwd" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                  <i class="fa fa-eye-slash"></i>
+                </button>
+              </div>
+            </div>
+            
+            <div class="relative">
+              <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <i class="fa fa-shield"></i>
+              </div>
+              <label class="block text-sm font-medium mb-1 pl-10" for="login-captcha">验证码</label>
+              <div class="flex gap-3">
+                <input 
+                  type="text" 
+                  id="login-captcha" 
+                  class="flex-1 px-10 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 input-focus"
+                  placeholder="请输入验证码"
+                >
+                <div id="captcha-img" class="w-36 h-12 bg-gray-50 rounded-lg flex items-center justify-center font-mono cursor-pointer border border-gray-200 hover:bg-gray-100 transition-colors shadow-sm">
+                  点击刷新
+                </div>
+              </div>
+            </div>
+            
+            <div class="flex items-center justify-between">
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="checkbox" class="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 border-gray-300">
+                <span>记住我</span>
+              </label>
+              <a href="#" class="text-sm text-purple-600 hover:text-purple-700 hover:underline">忘记密码？</a>
+            </div>
+            
+            <button id="normal-login-btn" class="w-full bg-gradient-custom text-white py-3 rounded-lg hover:opacity-95 transition-all flex items-center justify-center gap-2 text-lg font-medium btn-pulse">
+              <i class="fa fa-sign-in"></i> 立即登录
+            </button>
+            
+            <div class="relative flex items-center mt-6">
+              <div class="flex-grow border-t border-gray-200"></div>
+              <span class="flex-shrink mx-4 text-gray-400 text-sm">其他登录方式</span>
+              <div class="flex-grow border-t border-gray-200"></div>
+            </div>
+            
+            <div class="flex justify-center gap-4 mt-4">
+              <button id="github-login-btn" class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 hover:bg-blue-100 transition-colors">
+                <i class="fa fa-github text-xl"></i>
+              </button>
+            </div>
+            
+            <p class="text-sm text-center mt-6 text-gray-600">
+              还没有账号？ <a href="javascript:showRegister()" class="text-purple-600 hover:text-purple-700 hover:underline font-medium">立即注册</a>
+            </p>
+          </div>
+        </div>
+
+        <!-- GitHub绑定登录表单（默认隐藏） -->
+        <div id="github-login-form" class="bg-white p-8 rounded-xl shadow-lg card-hover glass-effect border border-gray-100 hidden">
+          <div class="mb-8 flex items-center justify-between">
+            <h2 class="text-2xl font-bold text-gray-800">GitHub账号绑定</h2>
+            <div class="text-sm text-gray-500">
+              <i class="fa fa-github mr-1"></i> 第三方授权
+            </div>
+          </div>
+          
+          <div class="text-center mb-8">
+            <h2 class="text-xl font-bold mb-4">继续以完成GitHub帐号绑定</h2>
+            <div class="flex items-center justify-center gap-4 mb-4">
+              <div class="text-4xl text-gray-800">
+                <i class="fa fa-github"></i>
+              </div>
+              <span class="text-gray-500 text-xl">→</span>
+              <div class="text-4xl text-gray-800">
+                <i class="fa fa-user"></i>
+              </div>
+            </div>
+            <p class="text-gray-600">你已通过 GitHub 授权，完善以下信息即可完成登录操作</p>
+          </div>
+          
+          <div class="space-y-6">
+            <div class="relative">
+              <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <i class="fa fa-user"></i>
+              </div>
+              <label class="block text-sm font-medium mb-1 pl-10">用户名</label>
+              <input 
+                type="text" 
+                id="github-username"
+                value="Iamx688110" 
+                readonly 
+                class="w-full px-10 py-3 border border-gray-200 rounded-lg bg-gray-50 input-focus"
+              >
+            </div>
+            
+            <div class="relative">
+              <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <i class="fa fa-key"></i>
+              </div>
+              <label class="block text-sm font-medium mb-1 pl-10" for="github-password">密码</label>
+              <div class="relative">
+                <input 
+                  type="password" 
+                  id="github-password" 
+                  class="w-full px-10 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 input-focus"
+                  placeholder="请输入密码"
+                >
+                <button type="button" id="toggle-github-pwd" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                  <i class="fa fa-eye-slash"></i>
+                </button>
+              </div>
+            </div>
+            
+            <div class="relative">
+              <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <i class="fa fa-shield"></i>
+              </div>
+              <label class="block text-sm font-medium mb-1 pl-10" for="github-captcha">验证码</label>
+              <div class="flex gap-3">
+                <input 
+                  type="text" 
+                  id="github-captcha" 
+                  class="flex-1 px-10 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 input-focus"
+                  placeholder="请输入验证码"
+                >
+                <div id="github-captcha-img" class="w-36 h-12 bg-gray-50 rounded-lg flex items-center justify-center font-mono cursor-pointer border border-gray-200 hover:bg-gray-100 transition-colors shadow-sm">
+                  点击刷新
+                </div>
+              </div>
+            </div>
+            
+            <div class="flex flex-col gap-3">
+              <button id="github-login-submit" class="w-full bg-gradient-custom text-white py-3 rounded-lg hover:opacity-95 transition-all flex items-center justify-center gap-2 text-lg font-medium">
+                <i class="fa fa-sign-in"></i> 登录并绑定已有帐号
+              </button>
+              <button id="back-to-normal-login" class="w-full bg-gray-200 text-gray-800 py-3 rounded-lg hover:bg-gray-300 transition-colors flex items-center justify-center gap-2">
+                <i class="fa fa-arrow-left"></i> 返回常规登录
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 注册表单（默认隐藏） -->
+        <div id="register-form" class="bg-white p-8 rounded-xl shadow-lg card-hover glass-effect border border-gray-100 hidden">
+          <div class="mb-8 flex items-center justify-between">
+            <h2 class="text-2xl font-bold text-gray-800">账号注册</h2>
+            <div class="text-sm text-gray-500">
+              <i class="fa fa-user-plus mr-1"></i> 新用户
+            </div>
+          </div>
+          
+          <div class="space-y-6">
+            <div class="relative">
+              <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <i class="fa fa-user-circle"></i>
+              </div>
+              <label class="block text-sm font-medium mb-1 pl-10" for="reg-username">用户名</label>
+              <input 
+                type="text" 
+                id="reg-username" 
+                class="w-full px-10 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 input-focus"
+                placeholder="请设置用户名（3-16位）"
+              >
+              <p id="username-tip" class="text-xs mt-1 ml-10 hidden"></p>
+            </div>
+            
+            <div class="relative">
+              <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <i class="fa fa-lock"></i>
+              </div>
+              <label class="block text-sm font-medium mb-1 pl-10" for="reg-password">密码</label>
+              <div class="relative">
+                <input 
+                  type="password" 
+                  id="reg-password" 
+                  class="w-full px-10 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 input-focus"
+                  placeholder="请设置密码（字母+数字，≥8位）"
+                >
+                <button type="button" id="toggle-reg-pwd" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                  <i class="fa fa-eye-slash"></i>
+                </button>
+              </div>
+              <div class="mt-2 ml-10">
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-gray-500">密码强度</span>
+                  <span id="password-strength-text" class="text-red-500 font-medium">弱</span>
+                </div>
+                <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden border border-gray-200">
+                  <div id="password-strength-bar" class="strength-bar h-full bg-red-500 w-0"></div>
+                </div>
+                <p class="text-xs text-gray-500 mt-1">建议使用字母、数字组合，长度不少于8位</p>
+              </div>
+            </div>
+            
+            <div class="relative">
+              <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <i class="fa fa-lock"></i>
+              </div>
+              <label class="block text-sm font-medium mb-1 pl-10" for="reg-repassword">确认密码</label>
+              <input 
+                type="password" 
+                id="reg-repassword" 
+                class="w-full px-10 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 input-focus"
+                placeholder="请再次输入密码"
+              >
+              <p id="repassword-tip" class="text-xs mt-1 ml-10 hidden"></p>
+            </div>
+            
+            <div class="relative">
+              <div class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <i class="fa fa-shield"></i>
+              </div>
+              <label class="block text-sm font-medium mb-1 pl-10" for="reg-captcha">验证码</label>
+              <div class="flex gap-3">
+                <input 
+                  type="text" 
+                  id="reg-captcha" 
+                  class="flex-1 px-10 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 input-focus"
+                  placeholder="请输入验证码"
+                >
+                <div id="reg-captcha-img" class="w-36 h-12 bg-gray-50 rounded-lg flex items-center justify-center font-mono cursor-pointer border border-gray-200 hover:bg-gray-100 transition-colors shadow-sm">
+                  点击刷新
+                </div>
+              </div>
+            </div>
+            
+            <div class="flex items-start gap-2">
+              <input type="checkbox" id="agree-terms" class="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 border-gray-300 mt-1">
+              <label for="agree-terms" class="text-sm text-gray-600">
+                我已阅读并同意相关条款
+              </label>
+            </div>
+            
+            <button id="register-btn" class="w-full bg-gradient-custom text-white py-3 rounded-lg hover:opacity-95 transition-all flex items-center justify-center gap-2 text-lg font-medium">
+              <i class="fa fa-user-plus"></i> 立即注册
+            </button>
+            
+            <p class="text-sm text-center mt-6 text-gray-600">
+              已有账号？ <a href="javascript:showLogin()" class="text-purple-600 hover:text-purple-700 hover:underline font-medium">立即登录</a>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 公告栏（仅保留公告列表，删除统计和联系信息） -->
+      <div class="w-1/2 rotate-in" style="animation-delay: 0.6s">
+        <div class="bg-white p-8 rounded-xl shadow-lg h-full glass-effect border border-gray-100 card-hover">
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-3">
+              <span class="w-10 h-10 bg-gradient-custom rounded-full flex items-center justify-center text-white">
+                <i class="fa fa-bullhorn"></i>
+              </span>
+              公告栏
+            </h2>
+            <span class="text-xs bg-red-100 text-red-600 px-3 py-1 rounded-full font-medium">
+              <i class="fa fa-bolt mr-1"></i> 最新公告
+            </span>
+          </div>
+          
+          <div class="relative">
+            <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-custom rounded-full ml-2"></div>
+            <div id="announcement-list" class="space-y-5 pl-8">
+              <!-- 公告内容动态加载 -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 底部信息（仅保留版权声明） -->
+    <div class="mt-8 text-center text-gray-500 text-sm">
+      <div>Copyright © 2021-2026 By 陈金福的78小博客  |  版权所有  |  ICP备20210628号 </div>
+    </div>
+  </div>
+
+  <!-- 登录后容器 - 欢迎语 + 博客内容 -->
+  <div id="auth-container" class="w-full py-0 px-0 relative z-10 hidden page-transition">
+    <!-- 头部：欢迎语 + 退出按钮 -->
+    <div class="bg-white shadow-md rounded-none p-4 sticky top-0 z-20 glass-effect border-b border-gray-100">
+      <div class="flex flex-wrap justify-between items-center">
+        <div class="flex items-center gap-3 mb-2 md:mb-0">
+          <div class="w-10 h-10 bg-gradient-custom rounded-full flex items-center justify-center text-white text-lg font-bold">
+            <span id="user-avatar-char">U</span>
+          </div>
+          <div>
+            <h2 id="welcome-text" class="text-lg font-bold text-gray-800"></h2>
+            <p class="text-xs text-gray-500">最后登录: <span id="last-login-time">刚刚</span></p>
+          </div>
+        </div>
+        
+        <div class="flex gap-2">
+          <button id="profile-btn" class="bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-1 text-sm">
+            <i class="fa fa-user"></i> 个人中心
+          </button>
+          <button id="logout-btn" class="bg-red-500 text-white px-3 py-1.5 rounded-lg hover:bg-red-600 transition-colors flex items-center gap-1 text-sm">
+            <i class="fa fa-sign-out"></i> 退出
+          </button>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- 博客内容区域 -->
+    <div class="w-full h-[calc(100vh-70px)] overflow-hidden">
+      <iframe 
+        src="https://iamx688110.github.io" 
+        id="blog-iframe"
+        title="78小博客内容"
+        loading="lazy"
+        style="height: 100%; width: 100%; border: none;"
+      ></iframe>
+    </div>
+  </div>
+
+  <!-- 个人中心弹窗 -->
+  <div id="profile-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 glass-effect border border-gray-100 scale-in">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+          <i class="fa fa-user-circle text-purple-600"></i> 个人中心
+        </h3>
+        <button id="close-profile-modal" class="text-gray-500 hover:text-gray-700">
+          <i class="fa fa-times text-xl"></i>
+        </button>
+      </div>
+      
+      <div class="text-center mb-6">
+        <div class="w-20 h-20 bg-gradient-custom rounded-full flex items-center justify-center text-white text-3xl font-bold mx-auto mb-4">
+          <span id="profile-avatar-char">U</span>
+        </div>
+        <h4 id="profile-username" class="text-xl font-bold text-gray-800"></h4>
+        <p class="text-sm text-gray-500">注册时间: <span id="profile-reg-time">2026-02-07</span></p>
+      </div>
+      
+      <div class="space-y-4 mb-6">
+        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+          <span class="text-gray-600">登录次数</span>
+          <span class="font-medium">1</span>
+        </div>
+        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+          <span class="text-gray-600">最后登录</span>
+          <span id="profile-last-login" class="font-medium">刚刚</span>
+        </div>
+        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+          <span class="text-gray-600">账号类型</span>
+          <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">SVIP用户</span>
+        </div>
+      </div>
+      
+      <div class="flex flex-col gap-3">
+        <button id="edit-profile-btn" class="w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition-colors flex items-center justify-center gap-2">
+          <i class="fa fa-edit"></i> 修改 @珍珠工作室 进行修改
+        </button>
+        <button id="close-profile-btn" class="w-full bg-gray-200 text-gray-800 py-2 rounded-lg hover:bg-gray-300 transition-colors">
+          关闭
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentCaptcha = '';
+    let currentRegCaptcha = '';
+    let githubCaptcha = '';
+    const printerTexts = [
+      "删繁就简三秋树，代码精简一行足~",
+      "技术改变世界，代码创造未来✨",
+      "每一行代码，都是思想的结晶💡",
+      "学习编程，从78小博客开始🚀",
+      "分享知识，共同成长🌱"
+    ];
+
+    // 页面加载完成后执行
+    window.onload = function() {
+      // 显示加载动画，延迟后显示主内容
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('fade-out');
+        setTimeout(() => {
+          document.getElementById('loader').style.display = 'none';
+          // 检查登录状态，决定显示哪个容器
+          checkLoginStatus();
+        }, 500);
+      }, 1500);
+      
+      loadAnnouncements();
+      refreshCaptcha();
+      refreshRegCaptcha();
+      refreshGithubCaptcha();
+      startPrinterEffect();
+      bindEvents();
+      initPasswordToggle();
+      updateLastLoginTime();
+    };
+
+    // 获取所有用户（默认用户 + 本地存储用户）
+    function getAllUsers() {
+      const localUsers = JSON.parse(localStorage.getItem('blogUsers')) || [];
+      const defaultUsers = [
+        { username: "shiyong", password: "123456", regTime: "2026-02-01" },
+        { username: "Iamx688110", password: "www.i3Done.com", regTime: "2021-01-1" }
+      ];
+      const allUsers = [...defaultUsers];
+      localUsers.forEach(user => {
+        if (!allUsers.some(u => u.username === user.username)) {
+          allUsers.push(user);
+        }
+      });
+      return allUsers;
+    }
+
+    // 保存新用户
+    function saveNewUser(username, password) {
+      const localUsers = JSON.parse(localStorage.getItem('blogUsers')) || [];
+      if (localUsers.some(user => user.username === username)) {
+        return { success: false, message: "用户名已存在" };
+      }
+      // 保存注册时间
+      const newUser = { 
+        username, 
+        password, 
+        regTime: new Date().toLocaleDateString() 
+      };
+      localUsers.push(newUser);
+      localStorage.setItem('blogUsers', JSON.stringify(localUsers));
+      return { success: true, message: "注册成功" };
+    }
+
+    // 验证用户
+    function verifyUser(username, password) {
+      const allUsers = getAllUsers();
+      const user = allUsers.find(u => u.username === username && u.password === password);
+      return user || false; 
+    }
+
+    // 加载公告（仅保留公告列表）
+    function loadAnnouncements() {
+      const announcements = [
+        "🎉 欢迎访问78小博客~ 全新UI界面上线！公告插件控制每日更新~",
+        "📚 本博客仅用于学习交流，发布内容需要一个GitHub账号",
+        "⚠️ 注意：本应用的注册是本地型储存！下次访问可以用自己注册的登录~忘记啦大不了在注册几个~",
+        "✅ 现推出一个永久账户供大家食用。名shiyong，密123456",
+        "🔑 GitHub绑定账户@Iamx688110，知道的可以逝逝登录~"
+      ];
+      
+      const announcementList = document.getElementById('announcement-list');
+      announcementList.innerHTML = '';
+      announcements.forEach((ann, index) => {
+        const item = document.createElement('div');
+        item.className = 'p-4 bg-gray-50 rounded-lg border border-gray-100 flex items-start gap-3 hover:bg-gray-100/50 transition-colors';
+        item.innerHTML = `
+          <div class="w-6 h-6 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-xs font-bold mt-0.5">${index + 1}</div>
+          <div>
+            <span class="text-gray-800">${ann}</span>
+            <div class="text-xs text-gray-400 mt-1">发布于 ${new Date().toLocaleDateString()}</div>
+          </div>
+        `;
+        announcementList.appendChild(item);
+      });
+    }
+
+    // 生成验证码
+    function generateCaptcha() {
+      const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+      let captcha = '';
+      for (let i = 0; i < 4; i++) {
+        captcha += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return captcha;
+    }
+
+    // 刷新登录验证码（点击即切换）
+    function refreshCaptcha() {
+      currentCaptcha = generateCaptcha();
+      const captchaImg = document.getElementById('captcha-img');
+      captchaImg.textContent = currentCaptcha;
+      captchaImg.classList.add('scale-in');
+      setTimeout(() => captchaImg.classList.remove('scale-in'), 600);
+    }
+
+    // 刷新注册验证码（点击即切换）
+    function refreshRegCaptcha() {
+      currentRegCaptcha = generateCaptcha();
+      const regCaptchaImg = document.getElementById('reg-captcha-img');
+      regCaptchaImg.textContent = currentRegCaptcha;
+      regCaptchaImg.classList.add('scale-in');
+      setTimeout(() => regCaptchaImg.classList.remove('scale-in'), 600);
+    }
+
+    // 刷新GitHub验证码（点击即切换）
+    function refreshGithubCaptcha() {
+      githubCaptcha = generateCaptcha();
+      const githubCaptchaImg = document.getElementById('github-captcha-img');
+      githubCaptchaImg.textContent = githubCaptcha;
+      githubCaptchaImg.classList.add('scale-in');
+      setTimeout(() => githubCaptchaImg.classList.remove('scale-in'), 600);
+    }
+
+    // 打字机效果
+    function startPrinterEffect() {
+      const container = document.getElementById('printer-container');
+      let textIndex = 0;
+      let charIndex = 0;
+      let isDeleting = false;
+
+      function typeWriter() {
+        const currentText = printerTexts[textIndex];
+        if (!isDeleting) {
+          container.textContent = currentText.substring(0, charIndex + 1);
+          container.classList.add('printer-text');
+          charIndex++;
+          if (charIndex === currentText.length) {
+            setTimeout(() => { isDeleting = true; }, 2000);
+          } else {
+            setTimeout(typeWriter, 150);
+          }
+        } else {
+          container.textContent = currentText.substring(0, charIndex - 1);
+          charIndex--;
+          if (charIndex === 0) {
+            isDeleting = false;
+            textIndex = (textIndex + 1) % printerTexts.length;
+            setTimeout(typeWriter, 500);
+          } else {
+            setTimeout(typeWriter, 80);
+          }
+        }
+      }
+      typeWriter();
+    }
+
+    // 检查密码强度
+    function checkPasswordStrength(password) {
+      let strength = 0;
+      // 长度≥8
+      if (password.length >= 8) strength += 1;
+      // 包含字母
+      if (/[a-zA-Z]/.test(password)) strength += 1;
+      // 包含数字
+      if (/\d/.test(password)) strength += 1;
+      // 包含特殊字符
+      if (/[^a-zA-Z0-9]/.test(password)) strength += 1;
+
+      const bar = document.getElementById('password-strength-bar');
+      const text = document.getElementById('password-strength-text');
+      const width = (strength / 4) * 100;
+      
+      bar.style.width = `${width}%`;
+      if (strength <= 1) {
+        bar.className = 'strength-bar h-full bg-red-500';
+        text.textContent = '弱';
+        text.style.color = '#ef4444';
+      } else if (strength === 2) {
+        bar.className = 'strength-bar h-full bg-yellow-500';
+        text.style.color = '#eab308';
+        text.textContent = '中';
+      } else if (strength === 3) {
+        bar.className = 'strength-bar h-full bg-green-500';
+        text.style.color = '#22c55e';
+        text.textContent = '强';
+      } else {
+        bar.className = 'strength-bar h-full bg-blue-500';
+        text.style.color = '#3b82f6';
+        text.textContent = '极强';
+      }
+      return strength >= 2;
+    }
+
+    // 初始化密码可见切换
+    function initPasswordToggle() {
+      // 常规登录密码切换
+      const toggleLoginPwd = document.getElementById('toggle-login-pwd');
+      const loginPwdInput = document.getElementById('login-password');
+      toggleLoginPwd.addEventListener('click', () => {
+        const type = loginPwdInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        loginPwdInput.setAttribute('type', type);
+        toggleLoginPwd.innerHTML = type === 'password' ? '<i class="fa fa-eye-slash"></i>' : '<i class="fa fa-eye"></i>';
+      });
+
+      // GitHub登录密码切换
+      const toggleGithubPwd = document.getElementById('toggle-github-pwd');
+      const githubPwdInput = document.getElementById('github-password');
+      toggleGithubPwd.addEventListener('click', () => {
+        const type = githubPwdInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        githubPwdInput.setAttribute('type', type);
+        toggleGithubPwd.innerHTML = type === 'password' ? '<i class="fa fa-eye-slash"></i>' : '<i class="fa fa-eye"></i>';
+      });
+
+      // 注册密码切换
+      const toggleRegPwd = document.getElementById('toggle-reg-pwd');
+      const regPwdInput = document.getElementById('reg-password');
+      toggleRegPwd.addEventListener('click', () => {
+        const type = regPwdInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        regPwdInput.setAttribute('type', type);
+        toggleRegPwd.innerHTML = type === 'password' ? '<i class="fa fa-eye-slash"></i>' : '<i class="fa fa-eye"></i>';
+        checkRepassword();
+      });
+
+      // 确认密码实时检查
+      document.getElementById('reg-repassword').addEventListener('input', checkRepassword);
+    }
+
+    // 检查确认密码
+    function checkRepassword() {
+      const password = document.getElementById('reg-password').value;
+      const repassword = document.getElementById('reg-repassword').value;
+      const tip = document.getElementById('repassword-tip');
+      
+      tip.classList.remove('hidden');
+      if (repassword === '') {
+        tip.textContent = '';
+        tip.classList.add('hidden');
+        return;
+      }
+      
+      if (password === repassword) {
+        tip.textContent = '两次输入的密码一致';
+        tip.style.color = '#22c55e';
+      } else {
+        tip.textContent = '两次输入的密码不一致';
+        tip.style.color = '#ef4444';
+      }
+    }
+
+    // 更新最后登录时间
+    function updateLastLoginTime() {
+      const now = new Date();
+      const hours = now.getHours().toString().padStart(2, '0');
+      const minutes = now.getMinutes().toString().padStart(2, '0');
+      const timeStr = `${hours}:${minutes}`;
+      
+      document.getElementById('last-login-time').textContent = timeStr;
+      document.getElementById('profile-last-login').textContent = timeStr;
+    }
+
+    // 显示GitHub登录界面
+    function showGithubLogin() {
+      document.getElementById('normal-login-form').classList.add('hidden');
+      document.getElementById('github-login-form').classList.remove('hidden');
+      refreshGithubCaptcha();
+    }
+
+    // 返回常规登录界面
+    function backToNormalLogin() {
+      document.getElementById('github-login-form').classList.add('hidden');
+      document.getElementById('normal-login-form').classList.remove('hidden');
+      refreshCaptcha();
+    }
+
+    // 打开个人中心
+    function openProfileModal(username) {
+      const allUsers = getAllUsers();
+      const user = allUsers.find(u => u.username === username) || { regTime: new Date().toLocaleDateString() };
+      
+      document.getElementById('profile-username').textContent = username;
+      document.getElementById('profile-avatar-char').textContent = username.charAt(0).toUpperCase();
+      document.getElementById('profile-reg-time').textContent = user.regTime || new Date().toLocaleDateString();
+      document.getElementById('profile-modal').classList.remove('hidden');
+    }
+
+    // 关闭个人中心
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.add('hidden');
+    }
+
+    // 绑定事件
+    function bindEvents() {
+      // 标签切换事件
+      document.getElementById('tab-login').addEventListener('click', showLogin);
+      document.getElementById('tab-register').addEventListener('click', showRegister);
+      
+      // GitHub登录按钮事件
+      document.getElementById('github-login-btn').addEventListener('click', showGithubLogin);
+      document.getElementById('back-to-normal-login').addEventListener('click', backToNormalLogin);
+      
+      // 验证码点击切换事件
+      document.getElementById('captcha-img').addEventListener('click', refreshCaptcha);
+      document.getElementById('reg-captcha-img').addEventListener('click', refreshRegCaptcha);
+      document.getElementById('github-captcha-img').addEventListener('click', refreshGithubCaptcha);
+      
+      // 密码强度检测事件
+      document.getElementById('reg-password').addEventListener('input', function(e) {
+        checkPasswordStrength(e.target.value);
+      });
+
+      // 用户名验证
+      document.getElementById('reg-username').addEventListener('blur', function(e) {
+        const username = e.target.value.trim();
+        const tip = document.getElementById('username-tip');
+        tip.classList.remove('hidden');
+        
+        if (username === '') {
+          tip.textContent = '用户名不能为空';
+          tip.style.color = '#ef4444';
+          return;
+        }
+        
+        if (username.length < 3 || username.length > 16) {
+          tip.textContent = '用户名长度需在3-16位之间';
+          tip.style.color = '#ef4444';
+          return;
+        }
+
+        const allUsers = getAllUsers();
+        if (allUsers.some(user => user.username === username)) {
+          tip.textContent = '用户名已存在，请更换';
+          tip.style.color = '#ef4444';
+        } else {
+          tip.textContent = '用户名可用 ✔';
+          tip.style.color = '#22c55e';
+        }
+      });
+
+      // 常规登录按钮事件
+      document.getElementById('normal-login-btn').addEventListener('click', function() {
+        const username = document.getElementById('login-username').value.trim();
+        const password = document.getElementById('login-password').value.trim();
+        const captcha = document.getElementById('login-captcha').value.trim().toUpperCase();
+
+        // 校验
+        if (!username || !password) {
+          alert('用户名或密码不能为空！');
+          return;
+        }
+        if (captcha !== currentCaptcha.toUpperCase()) {
+          alert('验证码错误！');
+          refreshCaptcha();
+          return;
+        }
+
+        // 验证用户
+        const user = verifyUser(username, password);
+        if (user) {
+          // 保存登录状态
+          localStorage.setItem('loggedUser', username);
+          // 记录登录时间
+          localStorage.setItem('lastLoginTime', new Date().toISOString());
+          showAuthContainer(username);
+        } else {
+          alert('用户名或密码错误！');
+          refreshCaptcha();
+        }
+      });
+
+      // GitHub登录提交按钮事件
+      document.getElementById('github-login-submit').addEventListener('click', function() {
+        const username = document.getElementById('github-username').value.trim();
+        const password = document.getElementById('github-password').value.trim();
+        const captcha = document.getElementById('github-captcha').value.trim().toUpperCase();
+
+        // 校验
+        if (!password) {
+          alert('密码不能为空！');
+          return;
+        }
+        if (captcha !== githubCaptcha.toUpperCase()) {
+          alert('验证码错误！');
+          refreshGithubCaptcha();
+          return;
+        }
+
+        // 验证用户（GitHub固定账户）
+        const user = verifyUser(username, password);
+        if (user) {
+          // 保存登录状态
+          localStorage.setItem('loggedUser', username);
+          // 记录登录时间
+          localStorage.setItem('lastLoginTime', new Date().toISOString());
+          showAuthContainer(username);
+        } else {
+          alert('密码错误！可以将此信息发给@珍珠工作室获取                      GitHub令牌    ghp_GmeN1FICY7zfbfxl4G5cZDNCTHeMQk0lYQA4');
+          refreshGithubCaptcha();
+        }
+      });
+
+      // 注册按钮事件
+      document.getElementById('register-btn').addEventListener('click', function() {
+        const username = document.getElementById('reg-username').value.trim();
+        const password = document.getElementById('reg-password').value.trim();
+        const repassword = document.getElementById('reg-repassword').value.trim();
+        const captcha = document.getElementById('reg-captcha').value.trim().toUpperCase();
+        const agreeTerms = document.getElementById('agree-terms').checked;
+
+        // 校验
+        if (!username || !password) {
+          alert('用户名或密码不能为空！');
+          return;
+        }
+        
+        if (username.length < 3 || username.length > 16) {
+          alert('用户名长度需在3-16位之间！');
+          return;
+        }
+        
+        if (!agreeTerms) {
+          alert('请阅读并同意相关条款！');
+          return;
+        }
+
+        if (password !== repassword) {
+          alert('两次输入的密码不一致！');
+          return;
+        }
+
+        if (captcha !== currentRegCaptcha.toUpperCase()) {
+          alert('验证码错误！');
+          refreshRegCaptcha();
+          return;
+        }
+
+        // 检查密码强度
+        if (!checkPasswordStrength(password)) {
+          alert('密码强度不够！需包含字母+数字，长度≥8位');
+          return;
+        }
+
+        // 保存用户
+        const result = saveNewUser(username, password);
+        if (result.success) {
+          alert('注册成功！请登录');
+          showLogin(); 
+
+          // 清空表单
+          document.getElementById('reg-username').value = '';
+          document.getElementById('reg-password').value = '';
+          document.getElementById('reg-repassword').value = '';
+          document.getElementById('reg-captcha').value = '';
+          document.getElementById('username-tip').classList.add('hidden');
+          document.getElementById('repassword-tip').classList.add('hidden');
+          refreshRegCaptcha();
+        } else {
+          alert(result.message);
+        }
+      });
+
+      // 退出登录
+      document.getElementById('logout-btn').addEventListener('click', function() {
+        if (confirm('确定要退出登录吗？')) {
+          localStorage.removeItem('loggedUser');
+          // 隐藏登录后容器，显示登录注册容器
+          document.getElementById('auth-container').classList.add('hidden');
+          document.getElementById('unauth-container').classList.remove('hidden');
+          
+          // 清空登录表单
+          document.getElementById('login-username').value = '';
+          document.getElementById('login-password').value = '';
+          document.getElementById('login-captcha').value = '';
+          refreshCaptcha();
+        }
+      });
+
+      // 个人中心按钮事件
+      document.getElementById('profile-btn').addEventListener('click', function() {
+        const username = localStorage.getItem('loggedUser');
+        if (username) {
+          openProfileModal(username);
+        }
+      });
+
+      // 关闭个人中心事件
+      document.getElementById('close-profile-modal').addEventListener('click', closeProfileModal);
+      document.getElementById('close-profile-btn').addEventListener('click', closeProfileModal);
+
+      // 点击模态框外部关闭
+      document.getElementById('profile-modal').addEventListener('click', function(e) {
+        if (e.target === this) {
+          closeProfileModal();
+        }
+      });
+    }
+
+    // 显示注册表单
+    function showRegister() {
+      document.getElementById('normal-login-form').classList.add('hidden');
+      document.getElementById('github-login-form').classList.add('hidden');
+      document.getElementById('register-form').classList.remove('hidden');
+      document.getElementById('tab-login').classList.remove('bg-white', 'shadow-sm', 'text-purple-600');
+      document.getElementById('tab-login').classList.add('text-gray-500');
+      document.getElementById('tab-register').classList.add('bg-white', 'shadow-sm', 'text-purple-600');
+      document.getElementById('tab-register').classList.remove('text-gray-500');
+      refreshRegCaptcha();
+    }
+
+    // 显示登录表单
+    function showLogin() {
+      document.getElementById('register-form').classList.add('hidden');
+      document.getElementById('github-login-form').classList.add('hidden');
+      document.getElementById('normal-login-form').classList.remove('hidden');
+      document.getElementById('tab-register').classList.remove('bg-white', 'shadow-sm', 'text-purple-600');
+      document.getElementById('tab-register').classList.add('text-gray-500');
+      document.getElementById('tab-login').classList.add('bg-white', 'shadow-sm', 'text-purple-600');
+      document.getElementById('tab-login').classList.remove('text-gray-500');
+      refreshCaptcha();
+    }
+
+    // 显示登录后容器
+    function showAuthContainer(username) {
+      // 隐藏登录注册组件，显示欢迎语和博客内容
+      document.getElementById('unauth-container').classList.add('hidden');
+      document.getElementById('auth-container').classList.remove('hidden');
+      
+      // 设置欢迎语和用户信息
+      document.getElementById('welcome-text').textContent = `欢迎 ${username} 登录78小博客！`;
+      document.getElementById('user-avatar-char').textContent = username.charAt(0).toUpperCase();
+      
+      // 更新登录时间
+      updateLastLoginTime();
+      
+      // 重新加载iframe确保内容最新
+      const iframe = document.getElementById('blog-iframe');
+      iframe.src = iframe.src;
+    }
+
+    // 检查登录状态
+    function checkLoginStatus() {
+      const loggedUser = localStorage.getItem('loggedUser');
+      if (loggedUser) {
+        // 已登录：显示欢迎语和博客内容
+        showAuthContainer(loggedUser);
+      } else {
+        // 未登录：显示登录注册组件
+        document.getElementById('unauth-container').classList.remove('hidden');
+        document.getElementById('auth-container').classList.add('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
